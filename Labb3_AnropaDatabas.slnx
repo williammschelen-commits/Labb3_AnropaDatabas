@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../MyMenuSystem/MyMenuSystem/MyMenuSystem.csproj" />
+  <Project Path="Labb3_AnropaDatabas/Labb3_AnropaDatabas.csproj" />
+</Solution>
