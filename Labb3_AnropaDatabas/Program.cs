@@ -13,33 +13,42 @@ namespace Labb3_AnropaDatabas
             {
                 new MenuOption("Studenthantering", () =>
                 {
-                    var studentMenu = new Menu(new List<MenuOption>
+                    Menu studentMenu = new Menu(new List<MenuOption>
                     {
                         new MenuOption("Hämta alla studenter", StudentService.UserGetStudents),
                         new MenuOption("Hämta alla studenter i en viss klass", StudentService.UserGetClasses),
-                        new MenuOption("Lägg till ny student", StudentService.UserAddNewStudent)
-                    }, "Studenthantering").Display();
+                        new MenuOption("Lägg till ny student", StudentService.UserAddNewStudent),
+                        new MenuOption("Student kursöversikt (Pågående och icke betygsatta)", StudentService.DisplayStudentCourseOverview)
+                    }, "Studenthantering");
+                    studentMenu.Display();
                     return MenuResult.Continue;
                 }),
                 new MenuOption("Personalhantering", () =>
                 {
-                    var studentMenu = new Menu(new List<MenuOption>
+                    Menu employeeMenu = new Menu(new List<MenuOption>
                     {
                         new MenuOption("Hämta personal", EmployeeService.UserGetEmployees),
-                        new MenuOption("Lägg till ny personal", EmployeeService.UserAddNewEmployee)
-                    }, "Personalhantering").Display();
+                        new MenuOption("Lägg till ny personal", EmployeeService.UserAddNewEmployee),
+                        new MenuOption("Personalöversikt", EmployeeService.DisplayEmployeeOverview),
+                        new MenuOption("Avdelningsöversikt", EmployeeService.DisplayDepartmentOverview),
+                        new MenuOption("Avdelnings kostnader", EmployeeService.DisplayDepartmentCosts),
+                        new MenuOption("Lärares betygsättning", EmployeeService.DisplayTeacherGradings)
+                    }, "Personalhantering");
+                    employeeMenu.Display();
                     return MenuResult.Continue;
                 }),
                 new MenuOption("Klasser och kurser", () =>
                 {
-                    var studentMenu = new Menu(new List<MenuOption>
+                    Menu studyMenu = new Menu(new List<MenuOption>
                     {
                         new MenuOption("Klassinfo", SqlService.DisplayClassInfo),
-                        new MenuOption("Kursöversikt", SqlService.DisplayCourseOverview)
-                    }, "Klasser och kurser").Display();
+                        new MenuOption("Kursöversikt", CourseService.DisplayCourseOverview),
+                        new MenuOption("Visa aktiva kurser", CourseService.DisplayActiveCourses)                   
+                    }, "Klasser och kurser");
+                    studyMenu.Display();
                     return MenuResult.Continue;
                 })
-            }, "Labb 3 - SchoolDB", "Avsluta").Display();
+            }, "Labb 4 - SchoolDB", "Avsluta").Display();
         }
     }
 }

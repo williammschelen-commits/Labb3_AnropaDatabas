@@ -20,6 +20,8 @@ public partial class SchoolDbContext : DbContext
 
     public virtual DbSet<Course> Courses { get; set; }
 
+    public virtual DbSet<Department> Departments { get; set; }
+
     public virtual DbSet<Employee> Employees { get; set; }
 
     public virtual DbSet<Grade> Grades { get; set; }
@@ -32,13 +34,15 @@ public partial class SchoolDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Database=SchoolDB;Integrated Security=True;Trust Server Certificate=True;");
+        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Database=SchoolDB;Integrated Security=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.UseCollation("Finnish_Swedish_100_CI_AS");
+
         modelBuilder.Entity<Class>(entity =>
         {
-            entity.HasKey(e => e.ClassId).HasName("PK__Classes__CB1927C01D48BD8B");
+            entity.HasKey(e => e.ClassId).HasName("PK__Classes__CB1927C0779BA190");
 
             entity.Property(e => e.ClassName).HasMaxLength(100);
 
@@ -50,23 +54,37 @@ public partial class SchoolDbContext : DbContext
 
         modelBuilder.Entity<Course>(entity =>
         {
-            entity.HasKey(e => e.CourseId).HasName("PK__Courses__C92D71A782A0D36F");
+            entity.HasKey(e => e.CourseId).HasName("PK__Courses__C92D71A759605035");
 
             entity.Property(e => e.CourseName).HasMaxLength(100);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+        });
+
+        modelBuilder.Entity<Department>(entity =>
+        {
+            entity.HasKey(e => e.DepartmentId).HasName("PK__Departme__B2079BED4725E0A1");
+
+            entity.Property(e => e.DepartmentName).HasMaxLength(100);
         });
 
         modelBuilder.Entity<Employee>(entity =>
         {
-            entity.HasKey(e => e.EmployeeId).HasName("PK__Employee__7AD04F116FA53866");
+            entity.HasKey(e => e.EmployeeId).HasName("PK__Employee__7AD04F111FE6F616");
 
             entity.ToTable("Employee");
 
             entity.Property(e => e.Email).HasMaxLength(100);
             entity.Property(e => e.FirstName).HasMaxLength(100);
             entity.Property(e => e.LastName).HasMaxLength(100);
+            entity.Property(e => e.MonthlySalary).HasColumnType("decimal(10, 2)");
             entity.Property(e => e.PersonalNumber)
                 .HasMaxLength(12)
                 .IsUnicode(false);
+
+            entity.HasOne(d => d.Department).WithMany(p => p.Employees)
+                .HasForeignKey(d => d.DepartmentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Employee_Departments");
 
             entity.HasOne(d => d.JobTitle).WithMany(p => p.Employees)
                 .HasForeignKey(d => d.JobTitleId)
@@ -76,7 +94,7 @@ public partial class SchoolDbContext : DbContext
 
         modelBuilder.Entity<Grade>(entity =>
         {
-            entity.HasKey(e => e.GradeId).HasName("PK__Grades__54F87A57DA85D5AC");
+            entity.HasKey(e => e.GradeId).HasName("PK__Grades__54F87A5728736297");
 
             entity.Property(e => e.Grade1)
                 .HasMaxLength(2)
@@ -95,7 +113,7 @@ public partial class SchoolDbContext : DbContext
 
         modelBuilder.Entity<JobTitle>(entity =>
         {
-            entity.HasKey(e => e.JobTitleId).HasName("PK__JobTitle__35382FE9F2FF90EA");
+            entity.HasKey(e => e.JobTitleId).HasName("PK__JobTitle__35382FE9FD11DF71");
 
             entity.ToTable("JobTitle");
 
@@ -104,7 +122,7 @@ public partial class SchoolDbContext : DbContext
 
         modelBuilder.Entity<Student>(entity =>
         {
-            entity.HasKey(e => e.StudentId).HasName("PK__Student__32C52B994336ACAB");
+            entity.HasKey(e => e.StudentId).HasName("PK__Student__32C52B995DE20ECB");
 
             entity.ToTable("Student");
 
@@ -123,9 +141,11 @@ public partial class SchoolDbContext : DbContext
 
         modelBuilder.Entity<StudentCourse>(entity =>
         {
-            entity.HasKey(e => e.StudentCourseId).HasName("PK__StudentC__7E3E2F92BC6FC71A");
+            entity.HasKey(e => e.StudentCourseId).HasName("PK__StudentC__7E3E2F928E8A092F");
 
             entity.HasIndex(e => new { e.StudentId, e.CourseId }, "UQ_StudentCourses").IsUnique();
+
+            entity.Property(e => e.IsOngoing).HasDefaultValue(true);
 
             entity.HasOne(d => d.Course).WithMany(p => p.StudentCourses)
                 .HasForeignKey(d => d.CourseId)

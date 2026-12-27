@@ -17,7 +17,15 @@ public partial class Employee
 
     public int JobTitleId { get; set; }
 
+    public int DepartmentId { get; set; }
+
+    public DateOnly HireDate { get; set; }
+
+    public decimal MonthlySalary { get; set; }
+
     public virtual ICollection<Class> Classes { get; set; } = new List<Class>();
+
+    public virtual Department Department { get; set; } = null!;
 
     public virtual ICollection<Grade> Grades { get; set; } = new List<Grade>();
 

@@ -10,18 +10,16 @@ namespace Labb3_AnropaDatabas.Services
 {
     internal static class DatabaseInteractionService
     {
-        public static List<T> GetListOfType<T>(params Expression<Func<T, object>>[] includes) where T : class
+        public static List<T> GetListOfType<T>(
+            Func<IQueryable<T>, IQueryable<T>>? extraQuery = null) where T : class
         {
             using SchoolDbContext context = new SchoolDbContext();
 
             IQueryable<T> query = context.Set<T>().AsQueryable();
 
-            if (includes.Length > 0)
+            if (extraQuery != null)
             {
-                foreach (var includeExpression in includes)
-                {
-                    query = query.Include(includeExpression).AsQueryable();
-                }
+                query = extraQuery(query);
             }
 
             return query.ToList();
@@ -32,6 +30,14 @@ namespace Labb3_AnropaDatabas.Services
             using SchoolDbContext context = new SchoolDbContext();
 
             context.Add(addition);
+            context.SaveChanges();
+        }
+
+        public static void UpdateDatabase<T>(T update) where T : class
+        {
+            using SchoolDbContext context = new SchoolDbContext();
+
+            context.Update(update);
             context.SaveChanges();
         }
     }
